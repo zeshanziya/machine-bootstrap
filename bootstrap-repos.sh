@@ -13,12 +13,7 @@ REPOS=(
   "git@github.com:zeshanziya/claude-helpers.git"
 )
 
-command -v git >/dev/null 2>&1 || { echo "ERROR: git not found — install Xcode Command Line Tools first (xcode-select --install)"; exit 1; }
-
-if ! ssh -T git@github.com -o BatchMode=yes -o StrictHostKeyChecking=accept-new 2>&1 | grep -q "successfully authenticated"; then
-  echo "ERROR: SSH auth to github.com failed — sign in to 1Password and enable its SSH agent first (mac-old/README.md step 0)"
-  exit 1
-fi
+command -v git >/dev/null 2>&1 || { echo "ERROR: git not found (bootstrap-mac.sh / bootstrap-fedora.sh install it)"; exit 1; }
 
 mkdir -p "$PROJECTS_DIR"
 
@@ -29,7 +24,10 @@ for repo in "${REPOS[@]}"; do
     echo "OK:   $name (already cloned at $dest)"
   else
     echo "CLONE: $repo -> $dest"
-    git clone "$repo" "$dest"
+    if ! git clone "$repo" "$dest"; then
+      echo "ERROR: clone of $repo failed. SSH auth to github.com is the usual cause: sign in to 1Password and enable Settings > Developer > 'Use the SSH agent', then re-run."
+      exit 1
+    fi
   fi
 done
 
